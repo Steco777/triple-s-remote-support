@@ -293,13 +293,27 @@ jobs:
       with:
         name: topmostwindow-artifacts-x64
         path: ./rustdesk
+    - name: Name the program inside the package
+      shell: bash
+      run: |
+        # The installer expects PROGRAMNAME.exe, as RustDesk's own branded builds have it
+        APP=$(python3 -c "import json;print(json.load(open('triples/config.json'))['variants']['${{ matrix.variant }}']['app'])" | tr -d '\r')
+        mv ./rustdesk/rustdesk.exe "./rustdesk/$APP.exe"
+        ls -l "./rustdesk/$APP.exe"
+        echo "APP=$APP" >> "$GITHUB_ENV"
+    - name: Keep the unpacked program (needed for signing later)
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: triple-s-${{ matrix.variant }}-unpacked
+        path: rustdesk
+        if-no-files-found: error
     - name: Build self-extracted executable
       shell: bash
       run: |
         sed -i '/dpiAware/d' res/manifest.xml
         pushd ./libs/portable
         pip3 install -r requirements.txt
-        python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+        python3 ./generate.py -f ../../rustdesk/ -o . -e "../../rustdesk/$APP.exe"
         popd
         mkdir -p ./SignOutput
         mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/${{ matrix.variant }}.exe
