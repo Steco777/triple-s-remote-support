@@ -102,7 +102,12 @@ edit("flutter/lib/common.dart",
      ("Color(0xAA0071FF)", "Color(0xAA0484D4)", 1),
      ("static const Color button = Color(0xFF2C8CFF);", "static const Color button = Color(0xFF0484D4);", 1))
 edit("flutter/lib/desktop/pages/install_page.dart",
-     ("https://rustdesk.com/privacy.html", C["website"], 2))
+     ("https://rustdesk.com/privacy.html", C["website"], 2),
+     ("label: 'Install {$appName} Printer'", f"label: 'Install {{{V['title']}}} Printer'", 1))
+# "Installed apps" list in Windows
+edit("src/platform/windows.rs",
+     ('/v DisplayName /t REG_SZ /d \\"{app_name}\\"', '/v DisplayName /t REG_SZ /d \\"' + V["title"] + '\\"', 1),
+     ('/v Publisher /t REG_SZ /d \\"{app_name}\\"', '/v Publisher /t REG_SZ /d \\"' + C["company"] + '\\"', 1))
 edit("flutter/lib/desktop/pages/desktop_setting_page.dart",
      ("launchUrlString('https://rustdesk.com/privacy.html');", f"launchUrlString('{C['website']}');", 1),
      ("launchUrlString('https://rustdesk.com');", f"launchUrlString('{C['website']}');", 1),
