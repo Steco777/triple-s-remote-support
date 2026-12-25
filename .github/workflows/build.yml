@@ -147,6 +147,28 @@ jobs:
       uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0
       with:
         version: ${{ env.LLVM_VERSION }}
+    - name: Provide unzip (no longer included on GitHub Windows machines)
+      shell: bash
+      run: |
+        if command -v unzip; then exit 0; fi
+        command -v 7z
+        mkdir -p /c/shim
+        cat > /c/shim/unzip <<'SHIM'
+        #!/bin/bash
+        # unzip [-q] [-o] ARCHIVE -d FOLDER, done with 7-Zip
+        dir=.
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            -d) dir="$2"; shift ;;
+            -*) ;;
+            *) archive="$1" ;;
+          esac
+          shift
+        done
+        exec 7z x -y -bso0 -bsp0 "-o$dir" "$archive"
+        SHIM
+        chmod +x /c/shim/unzip
+        echo 'C:\shim' >> "$GITHUB_PATH"
     - name: Install flutter
       id: flutter
       uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
@@ -154,6 +176,9 @@ jobs:
         channel: stable
         flutter-version: ${{ env.FLUTTER_VERSION }}
         architecture: x64
+    - name: Check that flutter was installed
+      shell: bash
+      run: command -v flutter
     - name: Replace engine with rustdesk custom flutter engine
       run: |
         flutter doctor -v
