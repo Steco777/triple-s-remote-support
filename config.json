@@ -1,0 +1,13 @@
+{
+  "rustdesk_tag": "1.5.5",
+  "host": "support.triples.co.za",
+  "key": "ml5lJwMrD86thr8vVDLR+3znai41c0yQGJ5p+XttXuA=",
+  "api": "https://support.triples.co.za",
+  "company": "Triple S Solutions",
+  "website": "https://triples.co.za",
+  "source": "https://triples.co.za",
+  "variants": {
+    "remote": {"app": "TripleSRemote", "title": "Triple S Remote", "description": "Triple S Remote Support", "exe": "remote.exe"},
+    "viewer": {"app": "TripleSViewer", "title": "Triple S Viewer", "description": "Triple S Support Viewer", "exe": "viewer.exe"}
+  }
+}
